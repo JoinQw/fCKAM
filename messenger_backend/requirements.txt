@@ -1,4 +1,4 @@
-﻿SQLAlchemy==2.0.48
+SQLAlchemy==2.0.48
 alembic
 fastapi==0.109.0
 psycopg2-binary==2.9.9
@@ -7,7 +7,7 @@ pydantic==2.12.5
 pydantic_core==2.41.5
 python-dotenv==1.2.2
 python-jose==3.5.0
-python-multipart==0.0.22
+python-multipart==0.0.31
 uvicorn==0.30.0
 websockets==15.0.1
 email-validator
