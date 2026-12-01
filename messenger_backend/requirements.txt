@@ -3,7 +3,7 @@ alembic
 fastapi==0.135.2
 psycopg2-binary==2.9.11
 pydantic-settings==2.14.2
-pydantic==2.12.5
+pydantic==2.14.4
 pydantic_core==2.41.5
 python-dotenv==1.2.4
 PyJWT==2.15.1
