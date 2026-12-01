@@ -10,7 +10,7 @@ from app.schemas.token import Token
 from app.core.security import get_password_hash, verify_password, create_access_token
 from app.core.password_validator import validate_password_strength
 from datetime import datetime, timezone
-from jose import jwt
+import jwt
 from app.core.config import settings
 from app.core.utils import generate_email_code, get_token_expiry
 from app.core.email_client import send_email_via_service

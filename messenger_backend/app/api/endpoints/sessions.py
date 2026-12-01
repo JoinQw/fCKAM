@@ -4,7 +4,7 @@ from app.api.dependencies import get_current_user
 from app.core.database import get_db
 from app.models import User
 from app.models import Session as SessionModel
-from jose import jwt
+import jwt
 from app.core.config import settings
 from app.api.websockets import manager
 from datetime import datetime, timezone

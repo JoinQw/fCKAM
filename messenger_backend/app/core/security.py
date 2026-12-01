@@ -1,5 +1,5 @@
 import uuid
-from jose import jwt
+import jwt
 from datetime import datetime, timedelta, timezone
 from app.core.config import settings
 import bcrypt
