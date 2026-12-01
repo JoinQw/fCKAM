@@ -1,0 +1,59 @@
+# Environment variables (SENSITIVE!)
+.env
+*.env.local
+*.env.production
+.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+postgres_data/
+*.sock
+
+# Backups
+messenger_backend/backups/*.sql
+messenger_backend/backups/*.dump
+backups/
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite3
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Secrets and credentials
+*.secret
+*.credential
+credentials.json
+secrets.json

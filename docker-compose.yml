@@ -1,0 +1,131 @@
+services:
+  db:
+    build:
+      context: ./messenger_backend
+      dockerfile: db.Dockerfile
+    container_name: messenger_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: messenger_db
+    expose:
+      - "5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./messenger_backend/backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build: ./messenger_backend
+    container_name: messenger_app
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      email_service:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/messenger_db
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+      EMAIL_SERVICE_URL: http://email_service:8001
+      EMAIL_SERVICE_API_KEY: ${EMAIL_SERVICE_API_KEY:?EMAIL_SERVICE_API_KEY is required}
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 30
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      FRONTEND_URL: ${FRONTEND_URL}
+      ENCRYPTION_SALT: ${ENCRYPTION_SALT}
+      DEBUG: "false"
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+    volumes:
+      - uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  email_service:
+    build: ./email_service
+    container_name: messenger_email
+    expose:
+      - "8001"
+    environment:
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      EMAIL_FROM: ${EMAIL_FROM}
+      EMAIL_SERVICE_API_KEY: ${EMAIL_SERVICE_API_KEY:?EMAIL_SERVICE_API_KEY is required}
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: messenger_redis
+    expose:
+      - "6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: messenger_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: messenger_pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?PGADMIN_EMAIL is required}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD is required}
+    depends_on:
+      - db
+    restart: unless-stopped
+    profiles:
+      - dev
+
+  restore:
+    image: postgres:15
+    container_name: messenger_restore
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./messenger_backend/backups:/backups
+      - ./messenger_backend/scripts:/scripts
+    environment:
+      PGPASSWORD: ${DB_PASSWORD}
+    profiles:
+      - manual
+    command: "sh -c 'echo \"Restore: docker-compose run restore sh /scripts/restore.sh\"'"
+    restart: "no"
+
+volumes:
+  postgres_data:
+  redis_data:
+  uploads:
