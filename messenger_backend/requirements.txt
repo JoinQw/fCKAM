@@ -1,8 +1,8 @@
-﻿SQLAlchemy==2.0.48
+SQLAlchemy==2.0.48
 alembic
 fastapi==0.109.0
 psycopg2-binary==2.9.9
-pydantic-settings==2.13.1
+pydantic-settings==2.14.2
 pydantic==2.12.5
 pydantic_core==2.41.5
 python-dotenv==1.2.2
